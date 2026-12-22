@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2A2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CRM Hartanah">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>CRM Hartanah</title>
+<style>body{margin:0;background:#0F2A2E;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box}button{margin-top:16px;padding:12px 20px;border-radius:10px;border:0;background:#F2B544;color:#0F2A2E;font-weight:600;font-size:15px}</style>
+</head>
+<body>
+<div id="boot">Membuka CRM Hartanah…</div>
+<script>
+/* Pemuat app: ambil paparan terkini dari sistem CRM Hartanah (Apps Script), simpan salinan untuk buka laju. */
+var API = 'https://script.google.com/macros/s/AKfycbzEbURWdPAipMeyqte_h5y41PsgXV4qaURkidVqExMwexmjcwYMdy7nCTzHbxAddt6f/exec';
+var HEAD = "<meta name=\"theme-color\" content=\"#0F2A2E\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-title\" content=\"CRM Hartanah\">\n<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n<link rel=\"manifest\" href=\"manifest.json\">\n<link rel=\"icon\" href=\"icon-192.png\">\n<link rel=\"apple-touch-icon\" href=\"apple-touch-icon.png\">\n<title>CRM Hartanah</title>\n";
+function show(h) {
+  h = h.replace("var API_URL = '';", "var API_URL = '" + API + "';").replace('<meta charset="utf-8">', '<meta charset="utf-8">' + HEAD);
+  document.open(); document.write(h); document.close();
+}
+var cached = null;
+try { cached = localStorage.getItem('crmApp'); } catch (e) {}
+function fetchApp() {
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{"fn":"app"}' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok || !j.result) throw new Error('x'); try { localStorage.setItem('crmApp', j.result); } catch (e) {} return j.result; });
+}
+if (cached) { fetchApp().catch(function () {}); show(cached); }
+else fetchApp().then(show).catch(function () {
+  document.getElementById('boot').innerHTML = 'Tak dapat buka CRM Hartanah. Semak internet.<br><button onclick="location.reload()">Cuba lagi</button>';
+});
+</script>
+</body>
+</html>
