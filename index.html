@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>CRM Hartanah</title>
-<style>body{margin:0;background:#0F2A2E;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box}button{margin-top:16px;padding:12px 20px;border-radius:10px;border:0;background:#F2B544;color:#0F2A2E;font-weight:600;font-size:15px}</style>
+<style>html,body{margin:0;background:#0F2A2E}#boot{position:fixed;inset:0;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}#boot button{margin-top:16px;padding:12px 20px;border-radius:10px;border:0;background:#F2B544;color:#0F2A2E;font-weight:600;font-size:15px}</style>
 </head>
 <body>
 <div id="boot">Membuka CRM Hartanah…</div>
@@ -30,8 +30,13 @@ function fetchApp() {
     .then(function (r) { return r.json(); })
     .then(function (j) { if (!j.ok || !j.result) throw new Error('x'); try { localStorage.setItem('crmApp', j.result); } catch (e) {} return j.result; });
 }
-if (cached) { fetchApp().catch(function () {}); show(cached); }
-else fetchApp().then(show).catch(function () {
+/* Tunggu halaman pemuat siap dibaca dulu, supaya document.open() betul-betul ganti halaman (bukan tambah ke dalamnya). */
+function whenReady(fn) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(fn, 0); });
+  else setTimeout(fn, 0);
+}
+if (cached) { fetchApp().catch(function () {}); whenReady(function () { show(cached); }); }
+else fetchApp().then(function (h) { whenReady(function () { show(h); }); }).catch(function () {
   document.getElementById('boot').innerHTML = 'Tak dapat buka CRM Hartanah. Semak internet.<br><button onclick="location.reload()">Cuba lagi</button>';
 });
 </script>
